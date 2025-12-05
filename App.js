@@ -1,0 +1,42 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { StatusBar } from 'expo-status-bar';
+
+// Placeholder Screens (Create real files for these later) 
+import HerbalGardenScreen from './src/screens/Mother/HerbalGardenScreen';
+import HerbalLensScreen from './src/screens/Mother/HerbalLensScreen';
+import MotherDashboard from './src/screens/Mother/MotherDashboard';
+import OnboardingScreen from './src/screens/Onboarding/OnboardingScreen';
+import HerbDetailScreen from './src/screens/Mother/HerbDetailScreen';
+import TruthCheckScreen from './src/screens/Mother/TruthCheckScreen';
+import AskMidwifeScreen from './src/screens/Mother/AskMidwifeScreen';
+import JournalScreen from './src/screens/Mother/JournalScreen';
+
+
+
+const Stack = createNativeStackNavigator(); 
+
+export default function App() { 
+  return ( 
+    <NavigationContainer> 
+      <StatusBar style="dark" /> 
+      <Stack.Navigator screenOptions={{ headerShown: false }}> 
+        
+        {/* Flow 1: Onboarding */} 
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} /> 
+        
+        {/* Flow 2: The Mother's App */} 
+        <Stack.Screen name="MotherHome" component={MotherDashboard} /> 
+        <Stack.Screen name="HerbalLens" component={HerbalLensScreen} /> 
+        <Stack.Screen name="HerbalGarden" component={HerbalGardenScreen} />
+        <Stack.Screen name="HerbDetail" component={HerbDetailScreen} /> 
+        <Stack.Screen name="TruthCheck" component={TruthCheckScreen} />
+        <Stack.Screen name="AskMidwife" component={AskMidwifeScreen} />
+        <Stack.Screen name="Journal" component={JournalScreen} />
+        
+        {/* Add Library, Detail, and Admin screens here later */} 
+        
+      </Stack.Navigator> 
+    </NavigationContainer> 
+  ); 
+}
