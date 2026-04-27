@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as tf from '@tensorflow/tfjs';
 import { bundleResourceIO, decodeJpeg } from '@tensorflow/tfjs-react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -32,7 +32,8 @@ const HerbalLensScreen = ({ navigation }) => {
   const [foundHerb, setFoundHerb] = useState(null);
   const [isTfReady, setIsTfReady] = useState(false);
   const [model, setModel] = useState(null);
-  
+  const [modelError, setModelError] = useState(null);
+
   const cameraRef = useRef(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
   const predictionHistory = useRef([]); // Keeps track of last 5 predictions
@@ -44,22 +45,25 @@ const HerbalLensScreen = ({ navigation }) => {
     "Verifying Safety Risks..."
   ];
 
-  // 1. Load AI Model on Mount
-  useEffect(() => {
-    const loadModel = async () => {
-      try {
-        await tf.ready();
-        const modelJson = require('../../assets/model/model.json');
-        const modelWeights = require('../../assets/model/weights.bin');
-        const loadedModel = await tf.loadLayersModel(bundleResourceIO(modelJson, modelWeights));
-        setModel(loadedModel);
-        setIsTfReady(true);
-      } catch (err) {
-        console.error("Model Error:", err);
-      }
-    };
-    loadModel();
+  // 1. Load AI Model on Mount (extracted so users can retry)
+  const loadModel = useCallback(async () => {
+    setModelError(null);
+    try {
+      await tf.ready();
+      const modelJson = require('../../assets/model/model.json');
+      const modelWeights = require('../../assets/model/weights.bin');
+      const loadedModel = await tf.loadLayersModel(bundleResourceIO(modelJson, modelWeights));
+      setModel(loadedModel);
+      setIsTfReady(true);
+    } catch (err) {
+      console.error("Model Error:", err);
+      setModelError(err?.message || 'Could not load the AI model.');
+    }
   }, []);
+
+  useEffect(() => {
+    loadModel();
+  }, [loadModel]);
 
   // 2. Start Animation
   const startScanLine = () => {
@@ -280,8 +284,24 @@ if (label === 'Nothing' || maxProb < 0.50)  {
       <StatusBar hidden />
       {!isTfReady && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#4A90E2" />
-          <Text style={{color:'#FFF', marginTop:10}}>Loading Brain...</Text>
+          {modelError ? (
+            <>
+              <MaterialCommunityIcons name="alert-circle-outline" size={56} color="#FFC107" />
+              <Text style={styles.loadingErrorTitle}>Could not load AI model</Text>
+              <Text style={styles.loadingErrorText}>{modelError}</Text>
+              <TouchableOpacity style={styles.loadingRetryBtn} onPress={loadModel}>
+                <Text style={styles.loadingRetryText}>Retry</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.loadingBackBtn} onPress={() => navigation.goBack()}>
+                <Text style={styles.loadingBackText}>Go Back</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <ActivityIndicator size="large" color="#4A90E2" />
+              <Text style={{color:'#FFF', marginTop:10}}>Loading Brain...</Text>
+            </>
+          )}
         </View>
       )}
 
@@ -314,7 +334,13 @@ const styles = StyleSheet.create({
   scannerFrame: { alignSelf: 'center', width: 280, height: 280, marginTop: -50, borderWidth: 2, borderColor: '#FFF', borderRadius: 20 },
   captureBtn: { alignSelf: 'center', width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(255,255,255,0.3)', justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
   captureInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFF' },
-  loadingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 99, justifyContent: 'center', alignItems: 'center' },
+  loadingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 99, justifyContent: 'center', alignItems: 'center', padding: 30 },
+  loadingErrorTitle: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginTop: 16, marginBottom: 8, textAlign: 'center' },
+  loadingErrorText: { color: '#DDD', fontSize: 13, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  loadingRetryBtn: { backgroundColor: '#4A90E2', paddingVertical: 12, paddingHorizontal: 30, borderRadius: 30, marginBottom: 10 },
+  loadingRetryText: { color: '#FFF', fontSize: 15, fontWeight: 'bold' },
+  loadingBackBtn: { padding: 10 },
+  loadingBackText: { color: '#FFF', fontSize: 13, opacity: 0.8 },
   
   // Analysis
   analysisOverlay: { flex: 1, backgroundColor: '#FFF', paddingHorizontal: 20, paddingTop: 60 },
