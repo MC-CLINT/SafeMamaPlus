@@ -249,8 +249,31 @@ if (label === 'Nothing' || maxProb < 0.50)  {
     </View>
   );
 
-  if (!permission) return <View />;
-  if (!permission.granted) return <View style={styles.permissionContainer}><Text>No Camera Access</Text></View>;
+  if (!permission) {
+    return (
+      <View style={styles.permissionContainer}>
+        <ActivityIndicator size="large" color="#4A90E2" />
+      </View>
+    );
+  }
+
+  if (!permission.granted) {
+    return (
+      <View style={styles.permissionContainer}>
+        <MaterialCommunityIcons name="camera-off-outline" size={64} color="#4A90E2" />
+        <Text style={styles.permissionTitle}>Camera Access Needed</Text>
+        <Text style={styles.permissionMessage}>
+          SafeMama+ needs your camera to scan herbs and check if they are safe.
+        </Text>
+        <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <Text style={styles.permissionButtonText}>Grant Camera Access</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.permissionSecondary} onPress={() => navigation.goBack()}>
+          <Text style={styles.permissionSecondaryText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -327,7 +350,13 @@ const styles = StyleSheet.create({
   bottomActions: { alignItems: 'center' },
   retakeCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#4A90E2', justifyContent: 'center', alignItems: 'center', elevation: 5 },
   retakeBtn: { alignSelf: 'center', padding: 10 },
-  permissionContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' }
+  permissionContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF', padding: 30 },
+  permissionTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 10 },
+  permissionMessage: { fontSize: 14, color: '#666', textAlign: 'center', lineHeight: 22, marginBottom: 30 },
+  permissionButton: { backgroundColor: '#4A90E2', paddingVertical: 14, paddingHorizontal: 30, borderRadius: 30, marginBottom: 12 },
+  permissionButtonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  permissionSecondary: { padding: 10 },
+  permissionSecondaryText: { color: '#4A90E2', fontSize: 14, fontWeight: '600' },
 });
 
 export default HerbalLensScreen;
