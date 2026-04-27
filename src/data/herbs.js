@@ -13,13 +13,18 @@ export const HERBS_DATA = [
         'Aids digestion and reduces bloating.', 
         'Boosts the immune system.' 
     ], 
+    audio: {
+    English:  null,
+    Twi: null,
+    Ga: require('../assets/audio/ginger_ga.mp3'), // Set to null if you don't have it yet
+    Ewe: null 
+  },
     preparation: 'Boil fresh ginger slices in water for 5-10 minutes. Add honey if desired.', 
     safetyNote: 'Safe in normal food amounts. Do not take high-dose supplements without asking a doctor.', 
     myth: { 
         claim: 'Ginger causes miscarriage because it is "hot".', 
         fact: 'There is no scientific evidence for this. It is safe for stomach relief.' 
-    }, 
-    audioFile: 'ginger_audio.mp3' // Placeholder 
+    }
   }, 
   { 
     id: '2', 
@@ -242,6 +247,12 @@ export const HERBS_DATA = [
         'Boosting appetite.',
         'Digestion aid.'
     ],
+      audio: {
+    English:  null,
+    Twi: require('../assets/audio/pawpaw_twi.mp3'),
+    Ga: require('../assets/audio/pawpaw_ga.mp3'), // Set to null if you don't have it yet
+    Ewe: require('../assets/audio/pawpaw_ewe.mp3'), 
+  },
     preparation: 'Traditionally boiled as a tea.',
     // CRITICAL UPDATE BELOW:
     safetyNote: 'DANGER: Contains Latex. Papaya leaves and unripe fruit can trigger strong uterine contractions, leading to miscarriage or early labor.',

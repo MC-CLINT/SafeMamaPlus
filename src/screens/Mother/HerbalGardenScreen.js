@@ -1,14 +1,14 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
-    FlatList,
-    Image,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  FlatList,
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 // IMPORT THE DATA HERE
@@ -95,6 +95,7 @@ const HerbalGardenScreen = ({ navigation }) => {
           <TextInput
             style={styles.searchInput}
             placeholder="Search herbs or uses..."
+            placeholderTextColor="#666" // Darker placeholder color
             value={search}
             onChangeText={handleSearch}
           />

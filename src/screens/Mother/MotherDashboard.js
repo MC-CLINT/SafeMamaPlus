@@ -1,13 +1,13 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-    Dimensions,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Dimensions,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -104,10 +104,20 @@ const MotherDashboard = ({ navigation }) => {
             <Text style={styles.cardTitle}>My Journal</Text>
             <Text style={styles.cardSubtitle}>Track your symptoms</Text>
           </TouchableOpacity>
+
+
+
         </View>
 
         {/* Spacer for Bottom Nav */}
-        <View style={{ height: 100 }} />
+        <View style={{ height: 10 }} />
+
+        <TouchableOpacity 
+          onPress={() => navigation.navigate('MidwifeDashboard')} 
+          style={{ alignSelf: 'center', marginTop: 10, padding: 10 }} 
+        > 
+          <Text style={{ color: '#4c85f0ff', fontSize: 15, textDecorationLine: 'underline' }}>Midwife Portal</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* 4. Custom Bottom Navigation Bar */}
@@ -195,6 +205,7 @@ const styles = StyleSheet.create({
   // Scroll Content
   scrollContent: {
     padding: 20,
+    paddingBottom: 100,
   },
   // Hero Card
   heroCardContainer: {

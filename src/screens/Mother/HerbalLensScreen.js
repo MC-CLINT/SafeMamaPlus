@@ -1,22 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  StatusBar,
-  Image,
-  Dimensions,
-  Animated,
-  Easing,
-  ActivityIndicator,
-  Alert
-} from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as tf from '@tensorflow/tfjs';
 import { bundleResourceIO, decodeJpeg } from '@tensorflow/tfjs-react-native';
-import { HERBS_DATA } from '../../data/herbs'; 
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  Easing,
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { HERBS_DATA } from '../../data/herbs';
 
 const { width, height } = Dimensions.get('window');
 
@@ -35,6 +34,7 @@ const HerbalLensScreen = ({ navigation }) => {
   
   const cameraRef = useRef(null);
   const scanLineAnim = useRef(new Animated.Value(0)).current;
+  const predictionHistory = useRef([]); // Keeps track of last 5 predictions
 
   const STEPS = [
     "Uploading Image...",
@@ -89,46 +89,66 @@ const HerbalLensScreen = ({ navigation }) => {
   };
 
   // 4. The Real Brain Logic
-  const runPrediction = async (base64) => {
-    try {
-      const imgBuffer = tf.util.encodeString(base64, 'base64').buffer;
-      const raw = new Uint8Array(imgBuffer);
-      const imageTensor = decodeJpeg(raw);
-      const resized = tf.image.resizeBilinear(imageTensor, [224, 224]).toFloat().div(127.5).sub(1);
+  const runPrediction = async (base64) => { 
+    try { 
+      // A. Decode Image 
+      const imgBuffer = tf.util.encodeString(base64, 'base64').buffer; 
+      const raw = new Uint8Array(imgBuffer); 
+      const imageTensor = decodeJpeg(raw); 
       
-      const result = await model.predict(resized.expandDims(0));
-      const probabilities = await result.data();
+      // B. Resize & Normalize 
+      const resized = tf.image.resizeBilinear(imageTensor, [224, 224]) 
+        .toFloat() 
+        .div(127.5) 
+        .sub(1); 
       
-      const maxProb = Math.max(...probabilities);
-      const maxIndex = probabilities.indexOf(maxProb);
-      const label = LABELS[maxIndex];
+      // C. Run Prediction 
+      const result = await model.predict(resized.expandDims(0)); 
+      const probabilities = await result.data(); 
+      
+      // D. Get Result 
+      const maxProb = Math.max(...probabilities); 
+      const maxIndex = probabilities.indexOf(maxProb); 
+      const label = LABELS[maxIndex]; 
+ 
+      // Clean up memory 
+      tf.dispose([imageTensor, resized, result]); 
+ 
+      console.log(`Final Decision: ${label} (${(maxProb * 100).toFixed(1)}%)`); 
+ 
+      // E. Decision Logic (No History Buffer needed for single photo) 
+      
+      // Check 1: Is it "Nothing" or is confidence too low? 
 
-      tf.dispose([imageTensor, resized, result]); // Cleanup memory
-
-      console.log(`Prediction: ${label} (${maxProb})`);
-
-      // 5. Decision Logic
-      if (label === 'Nothing' || maxProb < CONFIDENCE_THRESHOLD) {
-        // AI is unsure -> Go to "Fail" Screen
-        setAnalysisStep(9); 
-      } else {
-        // AI matched a herb -> Find it in DB -> Go to Result
-        // NOTE: Ensure your HERBS_DATA names match your LABELS roughly
-        const herbData = HERBS_DATA.find(h => label.includes(h.name) || h.name.includes(label));
+// TO THIS (Lower to 0.50):
+if (label === 'Nothing' || maxProb < 0.50)  { 
+        console.log("--> Result: Not Found / Unsure"); 
+        // Wait 1 second so user sees the scanning animation, then show fail 
+        setTimeout(() => setAnalysisStep(9), 1000); 
+      } 
+      else { 
+        // Check 2: Is it a valid herb in our database? 
+        // Note: Using a loose match (includes) to catch "Raspberry Leaf" vs "Red Raspberry Leaf" 
+        const herbData = HERBS_DATA.find(h => 
+          label.toLowerCase().includes(h.name.toLowerCase()) || 
+          h.name.toLowerCase().includes(label.toLowerCase()) 
+        ); 
         
-        if (herbData) {
-          setFoundHerb(herbData);
-          setAnalysisStep(5);
-        } else {
-          // AI found a label (e.g., "Ginger") but it's missing from your herbs.js file
-          setAnalysisStep(9);
-        }
-      }
-
-    } catch (err) {
-      Alert.alert("Error", "Analysis failed.");
-      setAnalysisStep(0);
-    }
+        if (herbData) { 
+          console.log(`--> Result: Found ${herbData.name}`); 
+          setFoundHerb(herbData); 
+          setTimeout(() => setAnalysisStep(5), 1000); // Go to Success Screen 
+        } else { 
+          console.log(`--> Result: AI saw ${label} but it's not in HERBS_DATA`); 
+          setTimeout(() => setAnalysisStep(9), 1000); // Go to Fail Screen 
+        } 
+      } 
+ 
+    } catch (err) { 
+      console.error("Analysis Error:", err.message); 
+      Alert.alert("Error", "Could not analyze image."); 
+      setAnalysisStep(0); // Reset to camera 
+    } 
   };
 
   const handleRetake = () => {

@@ -5,12 +5,14 @@ import { StatusBar } from 'expo-status-bar';
 // Placeholder Screens (Create real files for these later) 
 import HerbalGardenScreen from './src/screens/Mother/HerbalGardenScreen';
 import HerbalLensScreen from './src/screens/Mother/HerbalLensScreen';
+import HerbDetailScreen from './src/screens/Mother/HerbDetailScreen';
 import MotherDashboard from './src/screens/Mother/MotherDashboard';
 import OnboardingScreen from './src/screens/Onboarding/OnboardingScreen';
-import HerbDetailScreen from './src/screens/Mother/HerbDetailScreen';
 import TruthCheckScreen from './src/screens/Mother/TruthCheckScreen';
 import AskMidwifeScreen from './src/screens/Mother/AskMidwifeScreen';
 import JournalScreen from './src/screens/Mother/JournalScreen';
+import MidwifeDashboardScreen from './src/screens/Admin/MidwifeDashboardScreen'; // <--- Note the "Admin"
+import MidwifeChatListScreen from './src/screens/Admin/MidwifeChatListScreen';
 
 
 
@@ -21,7 +23,6 @@ export default function App() {
     <NavigationContainer> 
       <StatusBar style="dark" /> 
       <Stack.Navigator screenOptions={{ headerShown: false }}> 
-        
         {/* Flow 1: Onboarding */} 
         <Stack.Screen name="Onboarding" component={OnboardingScreen} /> 
         
@@ -34,8 +35,10 @@ export default function App() {
         <Stack.Screen name="AskMidwife" component={AskMidwifeScreen} />
         <Stack.Screen name="Journal" component={JournalScreen} />
         
-        {/* Add Library, Detail, and Admin screens here later */} 
         
+        {/* Add Library, Detail, and Admin screens here later */} 
+        <Stack.Screen name="MidwifeDashboard" component={MidwifeDashboardScreen} />
+        <Stack.Screen name="MidwifeChatList" component={MidwifeChatListScreen} />
       </Stack.Navigator> 
     </NavigationContainer> 
   ); 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -7,21 +7,82 @@ import {
   ScrollView, 
   TouchableOpacity, 
   StatusBar,
-  Alert
+  Alert,
+  ActivityIndicator
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Audio } from 'expo-av'; // Import Audio Library
+
+const LANGUAGES = ['English', 'Twi', 'Ga', 'Ewe'];
 
 const HerbDetailScreen = ({ route, navigation }) => {
-  // Get the specific herb data passed from the previous screen
   const { herb } = route.params;
   const [showFact, setShowFact] = useState(false);
+  
+  // Audio State
+  const [selectedLanguage, setSelectedLanguage] = useState('English');
+  const [showLangPicker, setShowLangPicker] = useState(false);
+  const [sound, setSound] = useState();
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  const playAudio = () => {
-    // In a real app, you would use expo-av here
-    Alert.alert("Playing Audio", `Listening to advice about ${herb.name} in Twi...`);
+  // 1. Cleanup Audio when leaving screen
+  useEffect(() => {
+    return sound
+      ? () => {
+          sound.unloadAsync();
+        }
+      : undefined;
+  }, [sound]);
+
+  // 2. Play/Stop Logic
+  const handleAudio = async () => {
+    // If already playing, stop it
+    if (sound && isPlaying) {
+      await sound.pauseAsync();
+      setIsPlaying(false);
+      return;
+    }
+
+    // Check if audio exists for selected language
+    // Note: herb.audio might be undefined for some herbs, so we check securely
+    const audioFile = herb.audio ? herb.audio[selectedLanguage] : null;
+
+    if (!audioFile) {
+      Alert.alert(
+        "Audio Unavailable", 
+        `Sorry, the audio for ${herb.name} is not yet available in ${selectedLanguage}.`
+      );
+      return;
+    }
+
+    try {
+      // Unload previous sound if exists
+      if (sound) {
+        await sound.unloadAsync();
+      }
+
+      // Load and Play new sound
+      const { sound: newSound } = await Audio.Sound.createAsync(
+        audioFile,
+        { shouldPlay: true }
+      );
+      
+      setSound(newSound);
+      setIsPlaying(true);
+
+      // Reset state when audio finishes
+      newSound.setOnPlaybackStatusUpdate((status) => {
+        if (status.didJustFinish) {
+          setIsPlaying(false);
+        }
+      });
+
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Error", "Could not play audio file.");
+    }
   };
 
-  // Helper to determine badge color
   const getSafetyColor = () => {
     if (herb.safety === 'safe') return '#4CAF50';
     if (herb.safety === 'caution') return '#FFC107';
@@ -35,7 +96,6 @@ const HerbDetailScreen = ({ route, navigation }) => {
       {/* 1. Hero Image Header */}
       <View style={styles.imageContainer}>
         <Image source={herb.image} style={styles.heroImage} resizeMode="cover" />
-        {/* Gradient overlay for text readability */}
         <View style={styles.imageOverlay} />
         
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -59,17 +119,66 @@ const HerbDetailScreen = ({ route, navigation }) => {
           </View>
         </View>
 
-        {/* 3. Audio Guide Button */}
-        <TouchableOpacity style={styles.audioButton} onPress={playAudio}>
-          <View style={styles.audioIconBox}>
-            <Ionicons name="volume-high" size={24} color="#FFF" />
+        {/* 3. Audio & Language Controls */}
+        <View style={styles.audioRow}>
+          
+          {/* Play/Pause Button */}
+          <TouchableOpacity 
+            style={[styles.listenButton, isPlaying && styles.listenButtonActive]} 
+            onPress={handleAudio}
+          >
+            <Ionicons 
+              name={isPlaying ? "pause" : "volume-high"} 
+              size={20} 
+              color={isPlaying ? "#FFF" : "#333"} 
+            />
+            <Text style={[styles.listenText, isPlaying && { color: '#FFF' }]}>
+              {isPlaying ? "Playing..." : "Listen to Info"}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Language Selector */}
+          <TouchableOpacity 
+            style={styles.langButton} 
+            onPress={() => setShowLangPicker(!showLangPicker)}
+          >
+            <MaterialCommunityIcons name="translate" size={18} color="#333" />
+            <Text style={styles.langText}>{selectedLanguage}</Text>
+            <Ionicons name={showLangPicker ? "chevron-up" : "chevron-down"} size={16} color="#666" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Dropdown Selection */}
+        {showLangPicker && (
+          <View style={styles.langDropdownContainer}>
+            {LANGUAGES.map((lang) => (
+              <TouchableOpacity 
+                key={lang} 
+                style={[
+                    styles.langOption, 
+                    selectedLanguage === lang && styles.langOptionActive
+                ]}
+                onPress={() => {
+                  setSelectedLanguage(lang);
+                  setShowLangPicker(false);
+                  // Optional: Stop audio if language changes
+                  if (isPlaying && sound) {
+                    sound.stopAsync();
+                    setIsPlaying(false);
+                  }
+                }}
+              >
+                <Text style={[
+                    styles.langOptionText,
+                    selectedLanguage === lang && { color: '#4A90E2', fontWeight: 'bold' }
+                ]}>
+                    {lang}
+                </Text>
+                {selectedLanguage === lang && <Ionicons name="checkmark" size={16} color="#4A90E2" />}
+              </TouchableOpacity>
+            ))}
           </View>
-          <View>
-            <Text style={styles.audioTitle}>Listen to Advice</Text>
-            <Text style={styles.audioSub}>Available in Twi, Ga, Ewe</Text>
-          </View>
-          <Ionicons name="play-circle" size={32} color="#4A90E2" style={{ marginLeft: 'auto' }} />
-        </TouchableOpacity>
+        )}
 
         {/* 4. About Section */}
         <View style={styles.section}>
@@ -77,7 +186,7 @@ const HerbDetailScreen = ({ route, navigation }) => {
           <Text style={styles.bodyText}>{herb.about}</Text>
         </View>
 
-        {/* 5. Myth vs Fact Card (Interactive) */}
+        {/* 5. Myth vs Fact Card */}
         <TouchableOpacity 
           activeOpacity={0.9} 
           onPress={() => setShowFact(!showFact)}
@@ -103,7 +212,7 @@ const HerbDetailScreen = ({ route, navigation }) => {
           </Text>
         </TouchableOpacity>
 
-        {/* 6. Uses & Prep */}
+        {/* 6. Uses */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Common Uses</Text>
           {herb.uses.map((use, index) => (
@@ -119,7 +228,7 @@ const HerbDetailScreen = ({ route, navigation }) => {
           <Text style={styles.bodyText}>{herb.preparation}</Text>
         </View>
 
-        {/* 7. Safety Note Alert */}
+        {/* 7. Safety Alert */}
         <View style={[styles.alertBox, { borderColor: getSafetyColor() }]}>
           <Ionicons name="alert-circle" size={24} color={getSafetyColor()} />
           <Text style={[styles.alertText, { color: '#333' }]}>
@@ -128,10 +237,8 @@ const HerbDetailScreen = ({ route, navigation }) => {
           </Text>
         </View>
 
-        {/* 8. Ask Midwife Action */}
-        <TouchableOpacity style={styles.askButton}
-        onPress={() => navigation.navigate('AskMidwife', { herbContext: herb })}
-        >
+        {/* 8. Ask Midwife */}
+        <TouchableOpacity style={styles.askButton} onPress={() => navigation.navigate('AskMidwife', { herbContext: herb })}>
           <Text style={styles.askButtonText}>Ask Midwife about {herb.name}</Text>
         </TouchableOpacity>
 
@@ -167,7 +274,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    marginTop: -40, // Pull up over the image
+    marginTop: -40,
     backgroundColor: '#F5F6F5',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
@@ -200,38 +307,81 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 12,
   },
-  // Audio Player
-  audioButton: {
+  
+  // --- AUDIO STYLES ---
+  audioRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 15,
-    borderRadius: 16,
-    marginBottom: 25,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    gap: 10,
+    marginBottom: 10,
+    zIndex: 10,
   },
-  audioIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#4A90E2',
-    justifyContent: 'center',
+  listenButton: {
+    flex: 2,
+    flexDirection: 'row',
+    backgroundColor: '#FFF',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderRadius: 12,
     alignItems: 'center',
-    marginRight: 15,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    elevation: 1,
   },
-  audioTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+  listenButtonActive: {
+    backgroundColor: '#4A90E2', // Blue when playing
+    borderColor: '#4A90E2',
+  },
+  listenText: {
+    fontSize: 14,
     color: '#333',
+    fontWeight: '600',
   },
-  audioSub: {
-    fontSize: 12,
-    color: '#757575',
+  langButton: {
+    flex: 1.5,
+    flexDirection: 'row',
+    backgroundColor: '#FFF',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    elevation: 1,
   },
+  langText: {
+    fontSize: 14,
+    color: '#333',
+    fontWeight: '500',
+  },
+  langDropdownContainer: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    padding: 5,
+    marginBottom: 25,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    elevation: 3,
+  },
+  langOption: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  langOptionActive: {
+    backgroundColor: '#F5F9FF',
+    borderRadius: 8,
+    borderBottomWidth: 0,
+  },
+  langOptionText: {
+    fontSize: 14,
+    color: '#555',
+  },
+
   // Sections
   section: {
     marginBottom: 25,
@@ -262,7 +412,7 @@ const styles = StyleSheet.create({
   },
   // Myth Card
   mythCard: {
-    backgroundColor: '#EEEEEE', // Grey for "Cloudy/Unclear"
+    backgroundColor: '#EEEEEE',
     padding: 20,
     borderRadius: 16,
     marginBottom: 25,
@@ -270,7 +420,7 @@ const styles = StyleSheet.create({
     borderColor: '#E0E0E0',
   },
   factCardActive: {
-    backgroundColor: '#E3F2FD', // Blue for "Clear/Truth"
+    backgroundColor: '#E3F2FD',
     borderColor: '#4A90E2',
   },
   mythHeader: {
@@ -313,7 +463,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   askButton: {
-    backgroundColor: '#F06292', // Gentle Pink
+    backgroundColor: '#F06292',
     padding: 18,
     borderRadius: 30,
     alignItems: 'center',
