@@ -21,9 +21,13 @@ import { HERBS_DATA } from '../../data/herbs';
 const { width, height } = Dimensions.get('window');
 
 // --- AI CONFIGURATION ---
-// Order MUST match Teachable Machine exactly:
+// Order MUST match Teachable Machine exactly. The model was trained on
+// these 5 classes only — herbs in HERBS_DATA outside this list cannot
+// be recognised by the camera and must be looked up via Herbal Garden.
+// To add more, retrain the model and update both this array and the
+// LABELS-to-HERBS_DATA matching in runPrediction.
 const LABELS = ['Ginger', 'Raspberry Leaf', 'Blue Cohosh', 'Nothing', 'Pawpaw Leaf'];
-const CONFIDENCE_THRESHOLD = 0.85; // 85% sure
+const CONFIDENCE_THRESHOLD = 0.5; // Min probability to accept a prediction
 
 const HerbalLensScreen = ({ navigation }) => {
   const [permission, requestPermission] = useCameraPermissions();
@@ -121,12 +125,10 @@ const HerbalLensScreen = ({ navigation }) => {
  
       console.log(`Final Decision: ${label} (${(maxProb * 100).toFixed(1)}%)`); 
  
-      // E. Decision Logic (No History Buffer needed for single photo) 
-      
-      // Check 1: Is it "Nothing" or is confidence too low? 
+      // E. Decision Logic (No History Buffer needed for single photo)
 
-// TO THIS (Lower to 0.50):
-if (label === 'Nothing' || maxProb < 0.50)  { 
+      // Check 1: Is it "Nothing" or is confidence too low?
+      if (label === 'Nothing' || maxProb < CONFIDENCE_THRESHOLD) {
         console.log("--> Result: Not Found / Unsure"); 
         // Wait 1 second so user sees the scanning animation, then show fail 
         setTimeout(() => setAnalysisStep(9), 1000); 
