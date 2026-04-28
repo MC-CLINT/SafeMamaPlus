@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
 import {
     Alert,
     ScrollView,
@@ -10,6 +11,8 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+
+const HISTORY_STORAGE_KEY = '@safemama:journal_history';
 
 // Dummy History Data
 const HISTORY_LOGS = [
@@ -22,9 +25,33 @@ const JournalScreen = ({ navigation }) => {
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [note, setNote] = useState('');
 
-  // NEW: State for History (so it can update)
-  // We initialize it with your dummy data
   const [history, setHistory] = useState(HISTORY_LOGS);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!cancelled && stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) setHistory(parsed);
+        }
+      } catch (err) {
+        console.warn('Failed to load journal history:', err);
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history)).catch((err) => {
+      console.warn('Failed to save journal history:', err);
+    });
+  }, [history, hydrated]);
 
   const symptomsList = [
     { id: 'headache', label: 'Headache', icon: 'head-flash-outline' },
@@ -201,13 +228,23 @@ const JournalScreen = ({ navigation }) => {
                 <Text style={styles.historyDate}>{log.date}</Text>
                 <View style={styles.historyCard}>
                   <View style={styles.historyHeader}>
-                    <MaterialCommunityIcons 
-                      name={log.mood === 'happy' ? "emoticon-excited-outline" : "emoticon-neutral-outline"} 
-                      size={20} 
-                      color="#4A90E2" 
+                    <MaterialCommunityIcons
+                      name={
+                        log.mood === 'happy'
+                          ? 'emoticon-excited-outline'
+                          : log.mood === 'sad'
+                            ? 'emoticon-sad-outline'
+                            : 'emoticon-neutral-outline'
+                      }
+                      size={20}
+                      color="#4A90E2"
                     />
                     <Text style={styles.historyMood}>
-                      {log.mood === 'happy' ? 'Feeling Great' : 'Feeling Okay'}
+                      {log.mood === 'happy'
+                        ? 'Feeling Great'
+                        : log.mood === 'sad'
+                          ? 'Not Feeling Well'
+                          : 'Feeling Okay'}
                     </Text>
                   </View>
                   {log.symptoms.length > 0 && (

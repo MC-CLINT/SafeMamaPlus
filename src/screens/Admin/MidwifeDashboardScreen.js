@@ -27,7 +27,7 @@ const MidwifeDashboardScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#00695C" />
+      <StatusBar barStyle="light-content" backgroundColor="#4A90E2" />
       
       {/* Header */}
       <View style={styles.header}>
@@ -142,19 +142,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
   },
-  greeting: { color: '#B2DFDB', fontSize: 14 },
+  greeting: { color: 'rgba(255,255,255,0.85)', fontSize: 14 },
   midwifeName: { color: '#FFF', fontSize: 22, fontWeight: 'bold' },
   avatar: { width: 50, height: 50, borderRadius: 25, borderWidth: 2, borderColor: '#FFF' },
   content: { flex: 1, padding: 20 },
   statsGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 25 },
   statCard: { width: '48%', backgroundColor: '#FFF', borderRadius: 16, padding: 15, elevation: 2, alignItems: 'center' },
+  criticalCard: { borderTopWidth: 3, borderTopColor: '#D32F2F' },
+  messageCard: { borderTopWidth: 3, borderTopColor: '#1976D2' },
   iconCircleRed: { backgroundColor: '#FFEBEE', padding: 10, borderRadius: 20, marginBottom: 10 },
   iconCircleBlue: { backgroundColor: '#E3F2FD', padding: 10, borderRadius: 20, marginBottom: 10 },
   statNumber: { fontSize: 24, fontWeight: 'bold', color: '#333' },
   statLabel: { fontSize: 12, color: '#666', marginTop: 4 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, marginTop: 10 },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#444' },
-  seeAll: { color: '#00695C', fontWeight: 'bold' },
+  seeAll: { color: '#4A90E2', fontWeight: 'bold' },
   alertItem: { backgroundColor: '#FFF', borderRadius: 12, padding: 15, marginBottom: 10, flexDirection: 'row', alignItems: 'center', elevation: 1 },
   severityIndicator: { width: 4, height: '100%', borderRadius: 2, marginRight: 15 },
   alertContent: { flex: 1 },
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
   barLabel: { fontSize: 12, color: '#666', marginBottom: 5 },
   barTrack: { height: 8, backgroundColor: '#EEE', borderRadius: 4 },
   barFill: { height: '100%', borderRadius: 4 },
-  insightText: { fontSize: 12, color: '#00695C', fontStyle: 'italic', marginTop: 10 },
+  insightText: { fontSize: 12, color: '#4A90E2', fontStyle: 'italic', marginTop: 10 },
 
   backLink: {
     alignSelf: 'center',
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   backLinkText: {
-    color: '#4A90E2', // Matches the Midwife Theme (Teal)
+    color: '#4A90E2',
     fontSize: 14,
     fontWeight: '600',
   },

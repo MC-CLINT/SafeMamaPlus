@@ -234,7 +234,7 @@ const HerbalLensScreen = ({ navigation }) => {
           </View>
           <View style={[styles.badge, { backgroundColor: foundHerb?.safety === 'safe' ? '#E8F5E9' : '#FFEBEE' }]}>
             <Text style={[styles.badgeText, { color: foundHerb?.safety === 'safe' ? '#4CAF50' : '#D32F2F' }]}>
-              {foundHerb?.safety.toUpperCase()}
+              {foundHerb?.safety?.toUpperCase()}
             </Text>
           </View>
         </View>
