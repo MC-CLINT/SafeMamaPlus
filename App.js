@@ -1,6 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Placeholder Screens (Create real files for these later) 
 import HerbalGardenScreen from './src/screens/Mother/HerbalGardenScreen';
@@ -18,28 +19,29 @@ import MidwifeChatListScreen from './src/screens/Admin/MidwifeChatListScreen';
 
 const Stack = createNativeStackNavigator(); 
 
-export default function App() { 
-  return ( 
-    <NavigationContainer> 
-      <StatusBar style="dark" /> 
-      <Stack.Navigator screenOptions={{ headerShown: false }}> 
-        {/* Flow 1: Onboarding */} 
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} /> 
-        
-        {/* Flow 2: The Mother's App */} 
-        <Stack.Screen name="MotherHome" component={MotherDashboard} /> 
-        <Stack.Screen name="HerbalLens" component={HerbalLensScreen} /> 
-        <Stack.Screen name="HerbalGarden" component={HerbalGardenScreen} />
-        <Stack.Screen name="HerbDetail" component={HerbDetailScreen} /> 
-        <Stack.Screen name="TruthCheck" component={TruthCheckScreen} />
-        <Stack.Screen name="AskMidwife" component={AskMidwifeScreen} />
-        <Stack.Screen name="Journal" component={JournalScreen} />
-        
-        
-        {/* Add Library, Detail, and Admin screens here later */} 
-        <Stack.Screen name="MidwifeDashboard" component={MidwifeDashboardScreen} />
-        <Stack.Screen name="MidwifeChatList" component={MidwifeChatListScreen} />
-      </Stack.Navigator> 
-    </NavigationContainer> 
-  ); 
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          {/* Flow 1: Onboarding */}
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+
+          {/* Flow 2: The Mother's App */}
+          <Stack.Screen name="MotherHome" component={MotherDashboard} />
+          <Stack.Screen name="HerbalLens" component={HerbalLensScreen} />
+          <Stack.Screen name="HerbalGarden" component={HerbalGardenScreen} />
+          <Stack.Screen name="HerbDetail" component={HerbDetailScreen} />
+          <Stack.Screen name="TruthCheck" component={TruthCheckScreen} />
+          <Stack.Screen name="AskMidwife" component={AskMidwifeScreen} />
+          <Stack.Screen name="Journal" component={JournalScreen} />
+
+          {/* Admin screens */}
+          <Stack.Screen name="MidwifeDashboard" component={MidwifeDashboardScreen} />
+          <Stack.Screen name="MidwifeChatList" component={MidwifeChatListScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
+  );
 }
