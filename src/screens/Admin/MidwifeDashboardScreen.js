@@ -1,12 +1,13 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
+import {
+  Alert,
   Image,
-  StatusBar
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -44,7 +45,10 @@ const MidwifeDashboardScreen = ({ navigation }) => {
         
         {/* Stats Grid */}
         <View style={styles.statsGrid}>
-          <TouchableOpacity style={[styles.statCard, styles.criticalCard]}>
+          <TouchableOpacity
+            style={[styles.statCard, styles.criticalCard]}
+            onPress={() => Alert.alert('Coming Soon', 'The full Critical Alerts list is not yet available.')}
+          >
             <View style={styles.iconCircleRed}>
               <MaterialCommunityIcons name="alert-decagram" size={24} color="#D32F2F" />
             </View>
@@ -67,11 +71,19 @@ const MidwifeDashboardScreen = ({ navigation }) => {
         {/* Alerts List */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>⚠️ Priority Attention Needed</Text>
-          <TouchableOpacity><Text style={styles.seeAll}>See All</Text></TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Alert.alert('Coming Soon', 'The full alerts list is not yet available.')}
+          >
+            <Text style={styles.seeAll}>See All</Text>
+          </TouchableOpacity>
         </View>
 
         {recentAlerts.map((alert) => (
-          <TouchableOpacity key={alert.id} style={styles.alertItem}>
+          <TouchableOpacity
+            key={alert.id}
+            style={styles.alertItem}
+            onPress={() => Alert.alert('Coming Soon', `Patient detail view for ${alert.name} is not yet available.`)}
+          >
             <View style={[styles.severityIndicator, { backgroundColor: alert.severity === 'high' ? '#D32F2F' : '#FFA000' }]} />
             <View style={styles.alertContent}>
               <Text style={styles.patientName}>{alert.name}</Text>
@@ -79,7 +91,10 @@ const MidwifeDashboardScreen = ({ navigation }) => {
             </View>
             <View style={styles.alertMeta}>
               <Text style={styles.alertTime}>{alert.time}</Text>
-              <TouchableOpacity style={styles.callBtn}>
+              <TouchableOpacity
+                style={styles.callBtn}
+                onPress={() => Alert.alert('Coming Soon', `Calling ${alert.name} is not yet available.`)}
+              >
                 <Ionicons name="call" size={16} color="#FFF" />
               </TouchableOpacity>
             </View>

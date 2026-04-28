@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const chats = [
   { id: '1', name: 'Akosua Mensah', message: 'Is this leaf safe for tea?', time: '2m', unread: 2, image: require('../../assets/images/splash2.png') },
@@ -21,7 +21,10 @@ const MidwifeChatListScreen = ({ navigation }) => {
         data={chats}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.chatItem}>
+          <TouchableOpacity
+            style={styles.chatItem}
+            onPress={() => Alert.alert('Coming Soon', `Chat with ${item.name} is not yet available.`)}
+          >
             <Image source={item.image} style={styles.avatar} />
             <View style={styles.chatContent}>
               <View style={styles.chatHeader}>
