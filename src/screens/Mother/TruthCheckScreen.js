@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
-  StatusBar,
+import {
+  Alert,
   LayoutAnimation,
   Platform,
-  UIManager
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  UIManager,
+  View
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { MYTHS_DATA } from '../../data/myths';
@@ -95,7 +96,10 @@ const TruthCheckScreen = ({ navigation }) => {
         </TouchableOpacity>
 
         {/* Audio Button */}
-        <TouchableOpacity style={styles.listenButton}>
+        <TouchableOpacity
+          style={styles.listenButton}
+          onPress={() => Alert.alert('Audio Unavailable', 'Audio for this myth is not yet available.')}
+        >
           <Ionicons name="volume-high-outline" size={20} color="#333" />
           <Text style={styles.listenText}>Listen</Text>
         </TouchableOpacity>

@@ -1,6 +1,8 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRef } from 'react';
 import {
+  Alert,
   Dimensions,
   ScrollView,
   StatusBar,
@@ -13,6 +15,8 @@ import {
 const { width } = Dimensions.get('window');
 
 const MotherDashboard = ({ navigation }) => {
+  const scrollRef = useRef(null);
+
   return (
     <View style={styles.container}>
       <StatusBar backgroundColor="#4A90E2" barStyle="light-content" />
@@ -32,8 +36,9 @@ const MotherDashboard = ({ navigation }) => {
         <Text style={styles.greeting}>Welcome Mama,</Text>
       </View>
 
-      <ScrollView 
-        contentContainerStyle={styles.scrollContent} 
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* 2. Hero Action Card (Check Your Herb) */}
@@ -79,7 +84,7 @@ const MotherDashboard = ({ navigation }) => {
           </TouchableOpacity>
 
           {/* Feature 2: Truth Check */}
-          <TouchableOpacity style={styles.gridCard}onPress={() => navigation.navigate('TruthCheck')}>
+          <TouchableOpacity style={styles.gridCard} onPress={() => navigation.navigate('TruthCheck')}>
             <View style={[styles.iconBox, { backgroundColor: '#E0F7FA' }]}>
               <MaterialCommunityIcons name="lightbulb-on-outline" size={32} color="#00ACC1" />
             </View>
@@ -125,7 +130,10 @@ const MotherDashboard = ({ navigation }) => {
         {/* Curved Background Simulation */}
         <View style={styles.navBackground} />
 
-        <TouchableOpacity style={styles.navItem}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+        >
           <Ionicons name="home" size={24} color="#4A90E2" />
           <Text style={[styles.navText, { color: '#4A90E2' }]}>Home</Text>
         </TouchableOpacity>
@@ -145,7 +153,10 @@ const MotherDashboard = ({ navigation }) => {
           <Text style={styles.navText}>Herbs</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.navItem}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => Alert.alert('Coming Soon', 'Your profile section is on the way.')}
+        >
           <Ionicons name="person" size={24} color="#9E9E9E" />
           <Text style={styles.navText}>Profile</Text>
         </TouchableOpacity>

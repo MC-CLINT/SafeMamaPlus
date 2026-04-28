@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import {
+    Alert,
     FlatList,
     Image,
     KeyboardAvoidingView,
@@ -101,7 +102,10 @@ const AskMidwifeScreen = ({ navigation, route }) => {
         <View style={styles.systemMessageContainer}>
           <Text style={styles.systemMessageText}>{item.text}</Text>
           {item.hasAudio && (
-            <TouchableOpacity style={styles.audioIcon}>
+            <TouchableOpacity
+              style={styles.audioIcon}
+              onPress={() => Alert.alert('Coming Soon', 'Audio playback is not yet available.')}
+            >
                <Ionicons name="volume-high-outline" size={20} color="#666" />
             </TouchableOpacity>
           )}
@@ -186,7 +190,10 @@ const AskMidwifeScreen = ({ navigation, route }) => {
           </View>
 
           <View style={styles.inputContainer}>
-            <TouchableOpacity style={styles.iconButton}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => Alert.alert('Coming Soon', 'Voice messages are not yet available.')}
+            >
               <Ionicons name="mic" size={24} color="#4A90E2" />
             </TouchableOpacity>
             
