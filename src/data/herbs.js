@@ -28,8 +28,8 @@ export const HERBS_DATA = [
   }, 
   { 
     id: '2', 
-    name: 'Red Raspberry Leaf', 
-    localName: 'Rubus idaeus', 
+    name: 'Red Raspberry Leaf',
+    localName: '',
     safety: 'caution', 
     image: require('../assets/images/raspberry.jpeg'), 
     description: 'May strengthen uterine muscles, use only in third trimester with supervision.', 
