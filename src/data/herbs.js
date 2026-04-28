@@ -45,8 +45,13 @@ export const HERBS_DATA = [
         claim: 'Drinking this tea will force the baby to come out immediately.', 
         fact: 'It does not induce labor like medicine. It only conditions the muscles slowly.' 
     }, 
-    audioFile: 'raspberry_audio.mp3' 
-  }, 
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
+  },
   { 
     id: '3', 
     name: 'Blue Cohosh', 
@@ -65,8 +70,13 @@ export const HERBS_DATA = [
         claim: 'It is a natural and fast way to have a baby.', 
         fact: 'It causes violent, uncontrollable contractions that can suffocate the baby.' 
     }, 
-    audioFile: 'cohosh_warning.mp3' 
-  }, 
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
+  },
   {
     id: '4',
     name: 'Peppermint Leaf',
@@ -86,7 +96,12 @@ export const HERBS_DATA = [
         claim: 'Peppermint stops breast milk production completely.',
         fact: 'Large amounts might reduce supply, but a cup of tea for nausea is generally safe.'
     },
-    audioFile: 'peppermint_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '5',
@@ -107,7 +122,12 @@ export const HERBS_DATA = [
         claim: 'Herbal teas are just flavored water and do nothing.',
         fact: 'Chamomile has proven chemical compounds that actively reduce anxiety.'
     },
-    audioFile: 'chamomile_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '6',
@@ -128,7 +148,12 @@ export const HERBS_DATA = [
         claim: 'It is just grass for animals.',
         fact: 'It is a powerhouse of minerals essential for a healthy pregnancy.'
     },
-    audioFile: 'oatstraw_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '7',
@@ -149,7 +174,12 @@ export const HERBS_DATA = [
         claim: 'It makes you too sleepy to function.',
         fact: 'It is a mild relaxant, not a strong sedative. It calms without knocking you out.'
     },
-    audioFile: 'lemonbalm_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '8',
@@ -169,7 +199,12 @@ export const HERBS_DATA = [
         claim: 'It is safe to take anytime during pregnancy.',
         fact: 'No. It is a uterine stimulant and should be avoided until full term or after birth.'
     },
-    audioFile: 'fenugreek_warning.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '9',
@@ -190,7 +225,12 @@ export const HERBS_DATA = [
         claim: 'It will sting your insides.',
         fact: 'Drying or cooking the leaves neutralizes the sting completely, leaving only nutrients.'
     },
-    audioFile: 'nettle_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '10',
@@ -211,7 +251,12 @@ export const HERBS_DATA = [
         claim: 'It causes miscarriage.',
         fact: 'There is no evidence of this. It works locally in the gut to soothe burning.'
     },
-    audioFile: 'slippery_elm_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '11',
@@ -232,7 +277,12 @@ export const HERBS_DATA = [
         claim: 'Laxatives are dangerous in pregnancy.',
         fact: 'Chemical laxatives can be, but Psyllium is just natural fiber and is very safe.'
     },
-    audioFile: 'psyllium_audio.mp3'
+    audio: {
+      English: null,
+      Twi: null,
+      Ga: null,
+      Ewe: null,
+    },
   },
   {
     id: '12', 
@@ -260,6 +310,5 @@ export const HERBS_DATA = [
         claim: 'It is natural so it must be safe for the baby.',
         fact: 'Not all natural things are safe. The latex in the leaves acts like a drug that forces the womb to contract.'
     },
-    audioFile: 'pawpaw_audio.mp3'
   }
 ];
