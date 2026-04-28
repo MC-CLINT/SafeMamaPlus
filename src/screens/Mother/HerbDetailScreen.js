@@ -19,8 +19,14 @@ const HerbDetailScreen = ({ route, navigation }) => {
   const { herb } = route.params;
   const [showFact, setShowFact] = useState(false);
   
-  // Audio State
-  const [selectedLanguage, setSelectedLanguage] = useState('English');
+  // Audio State — default to the first language that actually has a recording
+  const [selectedLanguage, setSelectedLanguage] = useState(() => {
+    if (herb?.audio) {
+      const available = LANGUAGES.find(lang => herb.audio[lang]);
+      if (available) return available;
+    }
+    return 'English';
+  });
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [sound, setSound] = useState();
   const [isPlaying, setIsPlaying] = useState(false);

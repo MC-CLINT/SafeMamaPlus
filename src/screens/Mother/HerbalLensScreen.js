@@ -91,9 +91,12 @@ const HerbalLensScreen = ({ navigation }) => {
       setCapturedImage(photo.uri);
       setAnalysisStep(1); // Show Scanning UI
       startScanLine();
-      
-      // Run AI (with a slight delay so user sees the animation)
-      setTimeout(() => runPrediction(photo.base64), 1500);
+
+      // Stage the scan steps so the user sees progress, then run prediction
+      setTimeout(() => setAnalysisStep(2), 500);
+      setTimeout(() => setAnalysisStep(3), 1000);
+      setTimeout(() => setAnalysisStep(4), 1500);
+      setTimeout(() => runPrediction(photo.base64), 2000);
     }
   };
 
@@ -177,14 +180,31 @@ const HerbalLensScreen = ({ navigation }) => {
         <Animated.View style={[styles.scanLine, { transform: [{ translateY: scanLineAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 300] }) }] }]} />
       </View>
       <View style={styles.stepsContainer}>
-        {STEPS.map((label, index) => (
-          <View key={index} style={styles.stepRow}>
-            <View style={[styles.stepCircle, styles.stepCircleDone]}>
-               <ActivityIndicator size="small" color="#FFF" />
+        {STEPS.map((label, index) => {
+          const stepNumber = index + 1;
+          const isDone = analysisStep > stepNumber;
+          const isActive = analysisStep === stepNumber;
+          return (
+            <View key={index} style={styles.stepRow}>
+              <View style={[
+                styles.stepCircle,
+                (isDone || isActive) && styles.stepCircleDone,
+              ]}>
+                {isDone ? (
+                  <Ionicons name="checkmark" size={14} color="#FFF" />
+                ) : isActive ? (
+                  <ActivityIndicator size="small" color="#FFF" />
+                ) : null}
+              </View>
+              <Text style={[
+                styles.stepText,
+                (isDone || isActive) && styles.stepTextActive,
+              ]}>
+                {label}
+              </Text>
             </View>
-            <Text style={[styles.stepText, styles.stepTextActive]}>{label}</Text>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </View>
   );
